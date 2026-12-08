@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding:100px 6% 60px}
+.wrap{max-width:820px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tabs button{padding:8px 20px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:500 .9rem Poppins,Arial,sans-serif;transition:.3s}
+.tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+.panel h3{font-size:1.05rem}
+label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
+label b{color:var(--s)}
+input[type=range]{padding:0;accent-color:var(--p)}
+.rowh{display:flex;justify-content:space-between;align-items:center}
+.del{background:none;border:1px solid var(--border);color:#ff6b6b;border-radius:50px;padding:4px 14px;cursor:pointer;font:500 .8rem Poppins,Arial,sans-serif}
+.pv{max-height:140px;border-radius:12px;object-fit:cover}
+.pv.round{width:140px;height:140px;border-radius:50%}
+.note{color:var(--muted);font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.toast{position:fixed;left:24px;bottom:24px;padding:10px 20px;border-radius:50px;background:var(--grad);color:#fff;font-size:.85rem;opacity:0;transition:.3s;z-index:99}
+.toast.on{opacity:1}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="nav scrolled">
+  <a class="logo" href="index.html">admin<span>panel</span></a>
+  <div class="nav-actions"><button class="btn" data-act="preview" style="padding:8px 20px">Preview ↗</button></div>
+</header>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="main"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+document.documentElement.setAttribute("data-theme", (localStorage.getItem("theme") || "dark"));
+const KEY = "siteDraft";
+let D; try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+D = D || structuredClone(window.SITE_DATA);
+let tab = "profile";
+const main = document.getElementById("main");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const get = (p) => p.split(".").reduce((o, k) => o?.[k], D);
+const set = (p, v) => { const k = p.split("."); const last = k.pop(); k.reduce((o, x) => o[x], D)[last] = v; };
+
+let tm;
+function save() {
+  clearTimeout(tm);
+  tm = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(D)); toast("Draft saved ✓"); }
+    catch (e) { toast("Storage full – use a smaller image"); }
+  }, 300);
+}
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1600); }
+
+// field builder: t = text | area | lines (one per line) | csv | num
+function fld(label, path, o = {}) {
+  let v = get(path); const t = o.t || "text";
+  if (Array.isArray(v)) v = v.join(t === "csv" ? ", " : "\n");
+  if (typeof v === "string" && v.startsWith("data:")) v = "";
+  const a = `data-p="${path}" data-t="${t}"`;
+  const el = (t === "area" || t === "lines")
+    ? `<textarea ${a} rows="${o.rows || 3}">${esc(v)}</textarea>`
+    : `<input ${a} type="${o.type || "text"}" value="${esc(v)}">`;
+  return `<label>${label}${el}</label>`;
+}
+const pv = (p, cls = "") => get(p) ? `<img class="pv ${cls}" src="${esc(get(p))}" alt="">` : "";
+const upload = (label, path, max) => `<label>${label}<input type="file" accept="image/*" data-img="${path}" data-max="${max}"></label>`;
+
+const T = {
+  profile: () => `
+    <div class="panel form"><h3>Profile photo</h3>${pv("profile.photo", "round")}
+      ${upload("Upload new photo", "profile.photo", 600)}${fld("…or image URL / path", "profile.photo")}</div>
+    <div class="panel form"><h3>Hero section</h3>
+      ${fld("Full name", "profile.name")}
+      ${fld("Typing roles (one per line)", "profile.roles", { t: "lines" })}
+      ${fld("Short intro", "profile.lead", { t: "area" })}
+      ${fld("Resume file name", "profile.resume")}</div>
+    <div class="panel form"><h3>Contact & social</h3>
+      <div class="two">${fld("Email", "profile.email", { type: "email" })}${fld("Location", "profile.location")}</div>
+      <div class="two">${fld("GitHub URL", "profile.github")}${fld("LinkedIn URL", "profile.linkedin")}</div>
+      ${fld("Contact section text", "profile.contactText")}</div>`,
+
+  about: () => `
+    <div class="panel form"><h3>About me</h3>${fld("About text", "profile.about", { t: "area", rows: 7 })}</div>
+    <div class="panel form"><h3>Counters</h3>
+      ${D.stats.map((s, i) => `<div class="two">${fld("Number", `stats.${i}.value`, { t: "num", type: "number" })}${fld("Label", `stats.${i}.label`)}</div>`).join("")}</div>`,
+
+  skills: () => D.skills.map((s, i) => `
+    <div class="panel form"><div class="rowh"><h3>Skill ${i + 1}</h3><button class="del" data-del="skills.${i}">Delete</button></div>
+      ${fld("Skill name", `skills.${i}.name`)}
+      <label>Level <b>${+s.level}%</b><input type="range" min="0" max="100" data-p="skills.${i}.level" data-t="num" value="${+s.level}"></label></div>`).join("")
+    + `<button class="btn" data-add="skills">+ Add skill</button>`,
+
+  projects: () => D.projects.map((p, i) => `
+    <div class="panel form"><div class="rowh"><h3>Project ${i + 1}</h3><button class="del" data-del="projects.${i}">Delete</button></div>
+      ${pv(`projects.${i}.image`)}
+      ${upload("Upload screenshot", `projects.${i}.image`, 900)}
+      ${fld("…or image URL / path", `projects.${i}.image`)}
+      ${fld("Title", `projects.${i}.title`)}
+      ${fld("Description", `projects.${i}.desc`, { t: "area" })}
+      ${fld("Tags (comma separated)", `projects.${i}.tags`, { t: "csv" })}
+      <div class="two">${fld("Live demo URL", `projects.${i}.live`)}${fld("Source code URL", `projects.${i}.source`)}</div></div>`).join("")
+    + `<button class="btn" data-add="projects">+ Add project</button>`,
+
+  publish: () => `
+    <div class="panel form"><h3>Publish your changes</h3>
+      <p class="note">Edits are saved as a draft in this browser only. Visitors see them after you publish:</p>
+      <p class="note">1. Click <b>Preview</b> to check the draft.<br>2. Click <b>Download data.js</b>.<br>3. Replace the old <code>data.js</code> in your project folder with it.<br>4. Upload / push to GitHub (or your host).</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" data-act="preview">Preview ↗</button>
+        <button class="btn" data-act="export">Download data.js ⬇</button>
+        <button class="btn btn-o" data-act="reset">Discard draft</button></div></div>`
+};
+const names = { profile: "Profile", about: "About", skills: "Skills", projects: "Projects", publish: "Publish" };
+
+function draw() {
+  document.getElementById("tabs").innerHTML = Object.keys(names).map((k) => `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${names[k]}</button>`).join("");
+  main.innerHTML = T[tab]();
+}
+
+function shrink(file, max, cb) {
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas"); c.width = im.width * s; c.height = im.height * s;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL("image/jpeg", 0.82));
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+function exportJS() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["// All website content. Edit via admin.html\nwindow.SITE_DATA = " + JSON.stringify(D, null, 2) + ";\n"], { type: "text/javascript" }));
+  a.download = "data.js"; a.click();
+}
+
+main.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset.p) return;
+  let v = el.value, t = el.dataset.t;
+  if (t === "lines") v = v.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (t === "csv") v = v.split(",").map((s) => s.trim()).filter(Boolean);
+  if (t === "num") v = +v;
+  set(el.dataset.p, v);
+  if (el.type === "range") el.parentElement.querySelector("b").textContent = v + "%";
+  save();
+});
+main.addEventListener("change", (e) => {
+  const el = e.target; if (el.type !== "file" || !el.files[0]) return;
+  shrink(el.files[0], +el.dataset.max, (url) => { set(el.dataset.img, url); save(); draw(); });
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { tab = d.tab; draw(); }
+  if (d.add === "skills") { D.skills.push({ name: "New skill", level: 50 }); save(); draw(); }
+  if (d.add === "projects") { D.projects.push({ title: "New project", desc: "", image: "", tags: [], live: "", source: "" }); save(); draw(); }
+  if (d.del && confirm("Delete this item?")) { const [k, i] = d.del.split("."); D[k].splice(+i, 1); save(); draw(); }
+  if (d.act === "export") exportJS();
+  if (d.act === "preview") { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} window.open("index.html?preview=1", "_blank"); }
+  if (d.act === "reset" && confirm("Discard all draft changes?")) { localStorage.removeItem(KEY); D = structuredClone(window.SITE_DATA); draw(); }
+});
+draw();
+</script>
+</body>
+</html>

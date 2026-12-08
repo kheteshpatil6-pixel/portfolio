@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <meta name="description" content="Portfolio of Khetesh Kishor Patil, MCA student and web developer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="glow" id="glow"></div>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+
+  <header class="nav" id="nav">
+    <a href="#home" class="logo" id="logo"></a>
+    <nav id="menu">
+      <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme" aria-label="Toggle dark/light mode">🌙</button>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <div class="hero-text reveal">
+      <p class="hello">👋 Hello, I'm</p>
+      <h1 id="name"></h1>
+      <h2>I'm a <span id="typed"></span><span class="caret">|</span></h2>
+      <p class="lead" id="lead"></p>
+      <div class="buttons">
+        <a href="#projects" class="btn">View My Work</a>
+        <a id="resume" href="resume.pdf" download class="btn btn-o">Download Resume ⬇</a>
+      </div>
+      <div class="social">
+        <a id="github" href="#" target="_blank" rel="noopener">GitHub</a>
+        <a id="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+        <a id="mail" href="#">Email</a>
+      </div>
+    </div>
+    <div class="hero-img reveal" style="--d:.2s">
+      <div class="ring"><img id="photo" alt=""></div>
+    </div>
+    <a href="#about" class="scroll-hint" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <section id="about" class="section">
+    <h2 class="title reveal">About <span>Me</span></h2>
+    <div class="about">
+      <p class="reveal" id="aboutText"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <section id="skills" class="section alt">
+    <h2 class="title reveal">My <span>Skills</span></h2>
+    <div class="skills" id="skillsList"></div>
+  </section>
+
+  <section id="projects" class="section">
+    <h2 class="title reveal">Featured <span>Projects</span></h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="contact" class="section alt">
+    <h2 class="title reveal">Get In <span>Touch</span></h2>
+    <div class="contact">
+      <div class="info reveal">
+        <h3>Let's work together!</h3>
+        <p id="contactText"></p>
+        <p>📧 <a id="emailLink" href="#"></a></p>
+        <p>📍 <span id="loc"></span></p>
+      </div>
+      <form id="form" class="form reveal" style="--d:.15s">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn">Send Message ✉</button>
+      </form>
+    </div>
+  </section>
+
+  <footer><p>&copy; <span id="year"></span> <span id="fname"></span>. Built with HTML, CSS &amp; JavaScript.</p></footer>
+  <a href="#home" class="to-top" id="toTop" aria-label="Back to top">↑</a>
+
+  <script src="data.js"></script>
+  <script src="render.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
