@@ -1,179 +1,886 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>Admin Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<style>
-body{padding:100px 6% 60px}
-.wrap{max-width:820px;margin:0 auto}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.tabs button{padding:8px 20px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:500 .9rem Poppins,Arial,sans-serif;transition:.3s}
-.tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
-.panel h3{font-size:1.05rem}
-label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
-label b{color:var(--s)}
-input[type=range]{padding:0;accent-color:var(--p)}
-.rowh{display:flex;justify-content:space-between;align-items:center}
-.del{background:none;border:1px solid var(--border);color:#ff6b6b;border-radius:50px;padding:4px 14px;cursor:pointer;font:500 .8rem Poppins,Arial,sans-serif}
-.pv{max-height:140px;border-radius:12px;object-fit:cover}
-.pv.round{width:140px;height:140px;border-radius:50%}
-.note{color:var(--muted);font-size:.9rem}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.toast{position:fixed;left:24px;bottom:24px;padding:10px 20px;border-radius:50px;background:var(--grad);color:#fff;font-size:.85rem;opacity:0;transition:.3s;z-index:99}
-.toast.on{opacity:1}
-@media(max-width:600px){.two{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Portfolio Admin CMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding-top: 76px; min-height: 100vh; }
+    .adm-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 12px 4%;
+      background: var(--surface); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .adm-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .adm-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); color: var(--ok);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .adm-badge.warn {
+      background: rgba(245, 158, 11, 0.14); color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    .adm-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 8px 15px; font-size: 0.84rem; border-radius: 10px; }
+
+    .adm-shell {
+      width: min(1220px, 94%); margin: 26px auto 64px;
+      display: grid; grid-template-columns: 245px 1fr; gap: 24px; align-items: start;
+    }
+
+    .adm-sidebar {
+      position: sticky; top: 92px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; display: grid; gap: 6px;
+    }
+    .adm-nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); cursor: pointer;
+      font-size: 0.88rem; font-weight: 500; text-align: left; transition: all 0.2s ease;
+    }
+    .adm-nav-btn:hover { color: var(--text); background: var(--bg2); }
+    .adm-nav-btn.on {
+      background: var(--grad); color: #fff; font-weight: 600;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+    }
+    .adm-nav-left { display: flex; align-items: center; gap: 9px; }
+    .adm-count {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14); color: inherit;
+    }
+    .adm-nav-btn.on .adm-count { background: rgba(255, 255, 255, 0.22); }
+
+    .adm-main { display: grid; gap: 18px; min-width: 0; }
+    .adm-page-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .adm-page-head h1 { font-size: 1.45rem; font-weight: 800; }
+    .adm-page-head p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+      display: grid; gap: 15px;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .panel-head h3 { font-size: 1.02rem; font-weight: 700; }
+    .item-tools { display: flex; align-items: center; gap: 6px; }
+    .tool-btn {
+      padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      background: var(--bg2); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .tool-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
+    .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .tool-btn.danger { color: #f87171; border-color: rgba(248, 113, 113, 0.28); }
+    .tool-btn.danger:hover { background: rgba(248, 113, 113, 0.12); border-color: #f87171; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .fld { display: grid; gap: 6px; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
+    .fld-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fld b { color: var(--s); font-family: 'JetBrains Mono', monospace; }
+    .fld input[type="text"],
+    .fld input[type="email"],
+    .fld input[type="url"],
+    .fld input[type="number"],
+    .fld textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px; outline: none; resize: vertical;
+      background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+      font: 0.9rem 'Inter', sans-serif; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .fld input:focus, .fld textarea:focus {
+      border-color: var(--s); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+    }
+    .fld input[type="range"] { width: 100%; accent-color: var(--p); cursor: pointer; }
+    .help-text { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    .help-text code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+      padding: 1px 6px; border-radius: 5px; background: var(--bg2); border: 1px solid var(--border);
+    }
+
+    .media-box {
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      padding: 14px; border-radius: 12px; background: var(--bg2); border: 1px dashed var(--border-strong);
+    }
+    .pv {
+      width: 160px; height: 100px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--border); background: var(--surface-solid);
+    }
+    .pv.round { width: 92px; height: 92px; border-radius: 50%; }
+    .pv-empty {
+      width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 0.76rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+    }
+    .media-controls { display: grid; gap: 8px; flex: 1; min-width: 200px; }
+    .file-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .file-label {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: border-color 0.2s;
+    }
+    .file-label:hover { border-color: var(--s); color: var(--s); }
+    .file-label input[type="file"] { display: none; }
+
+    .checklist { display: grid; gap: 10px; }
+    .check-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; background: var(--bg2); border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .check-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .check-pill.ok { background: rgba(16, 185, 129, 0.14); color: var(--ok); }
+    .check-pill.todo { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+
+    .steps-ol { padding-left: 20px; display: grid; gap: 8px; font-size: 0.89rem; color: var(--muted); }
+    .steps-ol b { color: var(--text); }
+
+    @media (max-width: 880px) {
+      .adm-shell { grid-template-columns: 1fr; }
+      .adm-sidebar {
+        position: static; display: flex; overflow-x: auto; gap: 8px; padding: 10px;
+      }
+      .adm-nav-btn { width: auto; white-space: nowrap; flex-shrink: 0; }
+      .two, .three { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<header class="nav scrolled">
-  <a class="logo" href="index.html">admin<span>panel</span></a>
-  <div class="nav-actions"><button class="btn" data-act="preview" style="padding:8px 20px">Preview ↗</button></div>
-</header>
-<div class="wrap">
-  <div class="tabs" id="tabs"></div>
-  <div id="main"></div>
-</div>
-<div class="toast" id="toast"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-<script src="data.js"></script>
-<script>
-document.documentElement.setAttribute("data-theme", (localStorage.getItem("theme") || "dark"));
-const KEY = "siteDraft";
-let D; try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-D = D || structuredClone(window.SITE_DATA);
-let tab = "profile";
-const main = document.getElementById("main");
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-const get = (p) => p.split(".").reduce((o, k) => o?.[k], D);
-const set = (p, v) => { const k = p.split("."); const last = k.pop(); k.reduce((o, x) => o[x], D)[last] = v; };
+  <header class="adm-header">
+    <div class="adm-brand">
+      <a class="logo" href="index.html" title="Back to Portfolio">admin<span>cms</span></a>
+      <span class="adm-badge" id="draftBadge">Synced with data.js</span>
+    </div>
+    <div class="adm-actions">
+      <a href="index.html" class="btn btn-outline btn-sm">View Site</a>
+      <button type="button" class="btn btn-outline btn-sm" data-act="preview">Preview Draft</button>
+      <button type="button" class="btn btn-primary btn-sm" data-act="save-permanent" id="savePermBtn">Save Permanently</button>
+      <button type="button" class="icon-btn" id="admTheme" aria-label="Toggle theme" title="Toggle theme"></button>
+    </div>
+  </header>
 
-let tm;
-function save() {
-  clearTimeout(tm);
-  tm = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(D)); toast("Draft saved ✓"); }
-    catch (e) { toast("Storage full – use a smaller image"); }
-  }, 300);
-}
-function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1600); }
+  <div class="adm-shell">
+    <aside class="adm-sidebar" id="tabs" aria-label="Admin Sections"></aside>
+    <main class="adm-main" id="main"></main>
+  </div>
 
-// field builder: t = text | area | lines (one per line) | csv | num
-function fld(label, path, o = {}) {
-  let v = get(path); const t = o.t || "text";
-  if (Array.isArray(v)) v = v.join(t === "csv" ? ", " : "\n");
-  if (typeof v === "string" && v.startsWith("data:")) v = "";
-  const a = `data-p="${path}" data-t="${t}"`;
-  const el = (t === "area" || t === "lines")
-    ? `<textarea ${a} rows="${o.rows || 3}">${esc(v)}</textarea>`
-    : `<input ${a} type="${o.type || "text"}" value="${esc(v)}">`;
-  return `<label>${label}${el}</label>`;
-}
-const pv = (p, cls = "") => get(p) ? `<img class="pv ${cls}" src="${esc(get(p))}" alt="">` : "";
-const upload = (label, path, max) => `<label>${label}<input type="file" accept="image/*" data-img="${path}" data-max="${max}"></label>`;
+  <div class="site-toast" id="toast" role="status" aria-live="polite"></div>
 
-const T = {
-  profile: () => `
-    <div class="panel form"><h3>Profile photo</h3>${pv("profile.photo", "round")}
-      ${upload("Upload new photo", "profile.photo", 600)}${fld("…or image URL / path", "profile.photo")}</div>
-    <div class="panel form"><h3>Hero section</h3>
-      ${fld("Full name", "profile.name")}
-      ${fld("Typing roles (one per line)", "profile.roles", { t: "lines" })}
-      ${fld("Short intro", "profile.lead", { t: "area" })}
-      ${fld("Resume file name", "profile.resume")}</div>
-    <div class="panel form"><h3>Contact & social</h3>
-      <div class="two">${fld("Email", "profile.email", { type: "email" })}${fld("Location", "profile.location")}</div>
-      <div class="two">${fld("GitHub URL", "profile.github")}${fld("LinkedIn URL", "profile.linkedin")}</div>
-      ${fld("Contact section text", "profile.contactText")}</div>`,
+  <datalist id="skillCategories">
+    <option value="Frontend">
+    <option value="Backend">
+    <option value="Programming">
+    <option value="Cloud & Tools">
+    <option value="Database">
+  </datalist>
+  <datalist id="projectCategories">
+    <option value="Web">
+    <option value="Cloud">
+    <option value="Full Stack">
+    <option value="Python">
+    <option value="Java">
+  </datalist>
 
-  about: () => `
-    <div class="panel form"><h3>About me</h3>${fld("About text", "profile.about", { t: "area", rows: 7 })}</div>
-    <div class="panel form"><h3>Counters</h3>
-      ${D.stats.map((s, i) => `<div class="two">${fld("Number", `stats.${i}.value`, { t: "num", type: "number" })}${fld("Label", `stats.${i}.label`)}</div>`).join("")}</div>`,
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const KEY = "siteDraft";
+      const main = document.getElementById("main");
+      const tabsEl = document.getElementById("tabs");
+      const draftBadge = document.getElementById("draftBadge");
+      const toastEl = document.getElementById("toast");
 
-  skills: () => D.skills.map((s, i) => `
-    <div class="panel form"><div class="rowh"><h3>Skill ${i + 1}</h3><button class="del" data-del="skills.${i}">Delete</button></div>
-      ${fld("Skill name", `skills.${i}.name`)}
-      <label>Level <b>${+s.level}%</b><input type="range" min="0" max="100" data-p="skills.${i}.level" data-t="num" value="${+s.level}"></label></div>`).join("")
-    + `<button class="btn" data-add="skills">+ Add skill</button>`,
+      const esc = (s) =>
+        String(s ?? "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        }[m]));
 
-  projects: () => D.projects.map((p, i) => `
-    <div class="panel form"><div class="rowh"><h3>Project ${i + 1}</h3><button class="del" data-del="projects.${i}">Delete</button></div>
-      ${pv(`projects.${i}.image`)}
-      ${upload("Upload screenshot", `projects.${i}.image`, 900)}
-      ${fld("…or image URL / path", `projects.${i}.image`)}
-      ${fld("Title", `projects.${i}.title`)}
-      ${fld("Description", `projects.${i}.desc`, { t: "area" })}
-      ${fld("Tags (comma separated)", `projects.${i}.tags`, { t: "csv" })}
-      <div class="two">${fld("Live demo URL", `projects.${i}.live`)}${fld("Source code URL", `projects.${i}.source`)}</div></div>`).join("")
-    + `<button class="btn" data-add="projects">+ Add project</button>`,
+      function normalizeData(raw) {
+        const d = raw && typeof raw === "object" ? structuredClone(raw) : {};
+        d.profile = d.profile && typeof d.profile === "object" ? d.profile : {};
+        d.profile.roles = Array.isArray(d.profile.roles) ? d.profile.roles : [];
+        d.stats = Array.isArray(d.stats) ? d.stats : [];
+        d.skills = Array.isArray(d.skills) ? d.skills : [];
+        d.education = Array.isArray(d.education) ? d.education : [];
+        d.certifications = Array.isArray(d.certifications) ? d.certifications : [];
+        d.projects = Array.isArray(d.projects) ? d.projects : [];
+        return d;
+      }
 
-  publish: () => `
-    <div class="panel form"><h3>Publish your changes</h3>
-      <p class="note">Edits are saved as a draft in this browser only. Visitors see them after you publish:</p>
-      <p class="note">1. Click <b>Preview</b> to check the draft.<br>2. Click <b>Download data.js</b>.<br>3. Replace the old <code>data.js</code> in your project folder with it.<br>4. Upload / push to GitHub (or your host).</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <button class="btn" data-act="preview">Preview ↗</button>
-        <button class="btn" data-act="export">Download data.js ⬇</button>
-        <button class="btn btn-o" data-act="reset">Discard draft</button></div></div>`
-};
-const names = { profile: "Profile", about: "About", skills: "Skills", projects: "Projects", publish: "Publish" };
+      let D;
+      let hasLocalDraft = false;
+      try {
+        const stored = localStorage.getItem(KEY);
+        if (stored) {
+          D = normalizeData(JSON.parse(stored));
+          hasLocalDraft = true;
+        }
+      } catch (e) {}
+      if (!D) D = normalizeData(window.SITE_DATA);
 
-function draw() {
-  document.getElementById("tabs").innerHTML = Object.keys(names).map((k) => `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${names[k]}</button>`).join("");
-  main.innerHTML = T[tab]();
-}
+      let tab = "profile";
+      let saveTimer;
+      let toastTimer;
 
-function shrink(file, max, cb) {
-  const r = new FileReader();
-  r.onload = () => {
-    const im = new Image();
-    im.onload = () => {
-      const s = Math.min(1, max / Math.max(im.width, im.height));
-      const c = document.createElement("canvas"); c.width = im.width * s; c.height = im.height * s;
-      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-      cb(c.toDataURL("image/jpeg", 0.82));
-    };
-    im.src = r.result;
-  };
-  r.readAsDataURL(file);
-}
-function exportJS() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["// All website content. Edit via admin.html\nwindow.SITE_DATA = " + JSON.stringify(D, null, 2) + ";\n"], { type: "text/javascript" }));
-  a.download = "data.js"; a.click();
-}
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
 
-main.addEventListener("input", (e) => {
-  const el = e.target; if (!el.dataset.p) return;
-  let v = el.value, t = el.dataset.t;
-  if (t === "lines") v = v.split("\n").map((s) => s.trim()).filter(Boolean);
-  if (t === "csv") v = v.split(",").map((s) => s.trim()).filter(Boolean);
-  if (t === "num") v = +v;
-  set(el.dataset.p, v);
-  if (el.type === "range") el.parentElement.querySelector("b").textContent = v + "%";
-  save();
-});
-main.addEventListener("change", (e) => {
-  const el = e.target; if (el.type !== "file" || !el.files[0]) return;
-  shrink(el.files[0], +el.dataset.max, (url) => { set(el.dataset.img, url); save(); draw(); });
-});
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  const d = b.dataset;
-  if (d.tab) { tab = d.tab; draw(); }
-  if (d.add === "skills") { D.skills.push({ name: "New skill", level: 50 }); save(); draw(); }
-  if (d.add === "projects") { D.projects.push({ title: "New project", desc: "", image: "", tags: [], live: "", source: "" }); save(); draw(); }
-  if (d.del && confirm("Delete this item?")) { const [k, i] = d.del.split("."); D[k].splice(+i, 1); save(); draw(); }
-  if (d.act === "export") exportJS();
-  if (d.act === "preview") { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} window.open("index.html?preview=1", "_blank"); }
-  if (d.act === "reset" && confirm("Discard all draft changes?")) { localStorage.removeItem(KEY); D = structuredClone(window.SITE_DATA); draw(); }
-});
-draw();
-</script>
+      function updateBadge(isDraft) {
+        hasLocalDraft = isDraft;
+        if (isDraft) {
+          draftBadge.textContent = "Draft saved in browser";
+          draftBadge.classList.add("warn");
+        } else {
+          draftBadge.textContent = "Synced with data.js";
+          draftBadge.classList.remove("warn");
+        }
+      }
+      updateBadge(hasLocalDraft);
+
+      // Theme sync
+      const themeBtn = document.getElementById("admTheme");
+      const THEME_ICONS = {
+        dark: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+        light: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      };
+      function setTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        themeBtn.innerHTML = t === "dark" ? THEME_ICONS.dark : THEME_ICONS.light;
+        try { localStorage.setItem("theme", t); } catch (e) {}
+      }
+      let savedTheme = "dark";
+      try { savedTheme = localStorage.getItem("theme") || "dark"; } catch (e) {}
+      setTheme(savedTheme);
+      themeBtn.addEventListener("click", () => {
+        setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      const get = (path) => path.split(".").reduce((o, k) => (o != null ? o[k] : undefined), D);
+      const set = (path, val) => {
+        const keys = path.split(".");
+        const last = keys.pop();
+        let cur = D;
+        for (const k of keys) {
+          if (cur[k] == null || typeof cur[k] !== "object") cur[k] = {};
+          cur = cur[k];
+        }
+        cur[last] = val;
+      };
+
+      function save(immediate = false) {
+        clearTimeout(saveTimer);
+        const persist = () => {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(D));
+            updateBadge(true);
+            toast("Draft saved locally");
+          } catch (e) {
+            toast("Browser storage full — try a smaller image");
+          }
+        };
+        if (immediate) persist();
+        else saveTimer = setTimeout(persist, 350);
+      }
+
+      function fld(label, path, o = {}) {
+        let v = get(path);
+        const t = o.t || "text";
+        if (Array.isArray(v)) v = v.join(t === "csv" ? ", " : "\n");
+        const isDataUri = typeof v === "string" && v.startsWith("data:");
+        if (isDataUri) v = "";
+        const attrs = [
+          `data-p="${esc(path)}"`,
+          `data-t="${esc(t)}"`,
+          o.list ? `list="${esc(o.list)}"` : "",
+          o.placeholder || isDataUri
+            ? `placeholder="${esc(isDataUri ? "Uploaded image active (or paste path/URL)" : o.placeholder)}"`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const el =
+          t === "area" || t === "lines"
+            ? `<textarea ${attrs} rows="${o.rows || 3}">${esc(v ?? "")}</textarea>`
+            : `<input ${attrs} type="${o.type || "text"}" value="${esc(v ?? "")}">`;
+        const hint = o.hint ? `<span class="help-text">${o.hint}</span>` : "";
+        return `<label class="fld"><span>${label}</span>${el}${hint}</label>`;
+      }
+
+      function mediaField(title, path, maxPx, round = false) {
+        const val = get(path);
+        const preview = val
+          ? `<img class="pv ${round ? "round" : ""}" src="${esc(val)}" alt="Preview">`
+          : `<div class="pv-empty" style="${round ? "" : "width:160px;height:100px;border-radius:10px"}">No image</div>`;
+        return `
+          <div class="media-box">
+            ${preview}
+            <div class="media-controls">
+              <strong style="font-size:.88rem">${title}</strong>
+              <div class="file-row">
+                <label class="file-label">Upload Image<input type="file" accept="image/*" data-img="${esc(path)}" data-max="${maxPx}"></label>
+                ${val ? `<button type="button" class="tool-btn danger" data-clear-img="${esc(path)}">Remove</button>` : ""}
+              </div>
+              ${fld("Or image file path / URL", path, { placeholder: "images/profile.jpg or https://..." })}
+            </div>
+          </div>`;
+      }
+
+      function itemTools(arrName, index, total) {
+        return `
+          <div class="item-tools">
+            <button type="button" class="tool-btn" data-move="${arrName}.${index}.-1" ${index === 0 ? "disabled" : ""} title="Move Up">&uarr;</button>
+            <button type="button" class="tool-btn" data-move="${arrName}.${index}.1" ${index === total - 1 ? "disabled" : ""} title="Move Down">&darr;</button>
+            <button type="button" class="tool-btn danger" data-del="${arrName}.${index}">Delete</button>
+          </div>`;
+      }
+
+      const TAB_META = {
+        profile: { label: "Profile & Contact", icon: "👤", count: () => null },
+        about: { label: "About & Stats", icon: "📊", count: () => D.stats.length },
+        skills: { label: "Skills & Tools", icon: "⚡", count: () => D.skills.length },
+        education: { label: "Education & Certs", icon: "🎓", count: () => D.education.length + D.certifications.length },
+        projects: { label: "Projects", icon: "🚀", count: () => D.projects.length },
+        publish: { label: "Publish & Backup", icon: "📦", count: () => null },
+      };
+
+      const VIEWS = {
+        profile: () => `
+          <div class="adm-page-head">
+            <div><h1>Profile &amp; Contact</h1><p>Manage your hero introduction, profile photo, resume, and social links.</p></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Profile Photo</h3></div>
+            ${mediaField("Avatar Photo (auto-resized for fast load)", "profile.photo", 600, true)}
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Hero Introduction</h3></div>
+            <div class="two">
+              ${fld("Full Name", "profile.name", { placeholder: "Khetesh Kishor Patil" })}
+              ${fld("Availability Badge", "profile.availability", { placeholder: "Open to Internships & Entry-Level Roles" })}
+            </div>
+            ${fld("Typing Roles (one per line)", "profile.roles", { t: "lines", rows: 3 })}
+            ${fld("Hero Lead Summary", "profile.lead", { t: "area", rows: 2 })}
+            <div class="media-box">
+              <div class="media-controls">
+                <strong style="font-size:.88rem">Resume PDF</strong>
+                <div class="file-row">
+                  <label class="file-label">Upload Resume PDF<input type="file" accept="application/pdf,.pdf" id="resumeUpload"></label>
+                  ${D.profile.resume ? `<a href="${esc(D.profile.resume)}" target="_blank" rel="noopener" class="tool-btn">View Current Resume &nearr;</a>` : ""}
+                </div>
+                ${fld("Or resume file path / external URL (e.g. Google Drive)", "profile.resume", { placeholder: "resume.pdf" })}
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Contact &amp; Social Profiles</h3></div>
+            <div class="two">
+              ${fld("Email Address", "profile.email", { type: "email" })}
+              ${fld("Location", "profile.location")}
+            </div>
+            <div class="two">
+              ${fld("GitHub URL", "profile.github", { type: "url", placeholder: "https://github.com/username" })}
+              ${fld("LinkedIn URL", "profile.linkedin", { type: "url", placeholder: "https://linkedin.com/in/username" })}
+            </div>
+            <div class="two">
+              ${fld("LeetCode / Coding Profile (optional)", "profile.leetcode", { type: "url", placeholder: "https://leetcode.com/u/username" })}
+              ${fld("Personal Website / Blog (optional)", "profile.website", { type: "url", placeholder: "https://..." })}
+            </div>
+            ${fld("Contact Form Endpoint (Formspree / Web3Forms, optional)", "profile.formEndpoint", {
+              type: "url",
+              placeholder: "https://formspree.io/f/your-id",
+              hint: "Leave blank to open visitor's email app (mailto:). Add a Formspree endpoint to receive messages directly.",
+            })}
+            ${fld("Contact Section Message", "profile.contactText", { t: "area", rows: 2 })}
+          </div>`,
+
+        about: () => `
+          <div class="adm-page-head">
+            <div><h1>About &amp; Stats</h1><p>Tell recruiters about your background and highlight key numbers.</p></div>
+            <button type="button" class="btn btn-primary btn-sm" data-add="stats">+ Add Stat</button>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>About Me Bio</h3>
+              <span class="help-text" id="aboutLen">${(D.profile.about || "").length} chars</span>
+            </div>
+            ${fld("About Paragraph", "profile.about", { t: "area", rows: 6 })}
+          </div>
+          ${D.stats
+            .map(
+              (s, i) => `
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Stat Card ${i + 1}</h3>
+                ${itemTools("stats", i, D.stats.length)}
+              </div>
+              <div class="three">
+                ${fld("Number", `stats.${i}.value`, { t: "num", type: "number" })}
+                ${fld("Suffix", `stats.${i}.suffix`, { placeholder: "+ or %" })}
+                ${fld("Label", `stats.${i}.label`, { placeholder: "Projects Built" })}
+              </div>
+            </div>`
+            )
+            .join("")}`,
+
+        skills: () => `
+          <div class="adm-page-head">
+            <div><h1>Skills &amp; Tools</h1><p>Skills are automatically grouped by category on your portfolio.</p></div>
+            <button type="button" class="btn btn-primary btn-sm" data-add="skills">+ Add Skill</button>
+          </div>
+          ${
+            D.skills.length
+              ? D.skills
+                  .map(
+                    (s, i) => `
+                <div class="panel">
+                  <div class="panel-head">
+                    <h3>${esc(s.name || "Skill " + (i + 1))}</h3>
+                    ${itemTools("skills", i, D.skills.length)}
+                  </div>
+                  <div class="two">
+                    ${fld("Skill Name", `skills.${i}.name`)}
+                    ${fld("Category", `skills.${i}.category`, { list: "skillCategories", placeholder: "Frontend, Programming, Cloud & Tools..." })}
+                  </div>
+                  <label class="fld">
+                    <span class="fld-top"><span>Proficiency Level</span><b>${+s.level || 0}%</b></span>
+                    <input type="range" min="0" max="100" data-p="skills.${i}.level" data-t="num" value="${+s.level || 0}">
+                  </label>
+                </div>`
+                  )
+                  .join("")
+              : '<div class="panel"><p class="help-text">No skills yet. Click "+ Add Skill" to create one.</p></div>'
+          }`,
+
+        education: () => `
+          <div class="adm-page-head">
+            <div><h1>Education &amp; Certifications</h1><p>Keep your academic timeline and verified credentials up to date.</p></div>
+            <div class="adm-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-add="education">+ Add Education</button>
+              <button type="button" class="btn btn-primary btn-sm" data-add="certifications">+ Add Certification</button>
+            </div>
+          </div>
+          ${D.education
+            .map(
+              (e, i) => `
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Education ${i + 1}</h3>
+                ${itemTools("education", i, D.education.length)}
+              </div>
+              <div class="two">
+                ${fld("Degree / Program", `education.${i}.degree`, { placeholder: "Master of Computer Applications (MCA)" })}
+                ${fld("Period / Status", `education.${i}.period`, { placeholder: "2024 – 2026 or Pursuing" })}
+              </div>
+              ${fld("College / University", `education.${i}.institution`, { placeholder: "Institute & University Name" })}
+              ${fld("Highlights / Coursework", `education.${i}.details`, { t: "area", rows: 2 })}
+            </div>`
+            )
+            .join("")}
+          ${D.certifications
+            .map(
+              (c, i) => `
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Certification ${i + 1}</h3>
+                ${itemTools("certifications", i, D.certifications.length)}
+              </div>
+              <div class="two">
+                ${fld("Certificate Title", `certifications.${i}.title`)}
+                ${fld("Issuing Organization", `certifications.${i}.issuer`, { placeholder: "AWS / Coursera / NPTEL" })}
+              </div>
+              <div class="two">
+                ${fld("Year", `certifications.${i}.year`, { placeholder: "2026" })}
+                ${fld("Credential Link (optional)", `certifications.${i}.link`, { type: "url", placeholder: "https://..." })}
+              </div>
+            </div>`
+            )
+            .join("")}`,
+
+        projects: () => `
+          <div class="adm-page-head">
+            <div><h1>Featured Projects</h1><p>Showcase real work with screenshots, key highlights, tech tags, and links.</p></div>
+            <button type="button" class="btn btn-primary btn-sm" data-add="projects">+ Add Project</button>
+          </div>
+          ${
+            D.projects.length
+              ? D.projects
+                  .map(
+                    (p, i) => `
+                <div class="panel">
+                  <div class="panel-head">
+                    <h3>Project ${i + 1}: ${esc(p.title || "Untitled")}</h3>
+                    ${itemTools("projects", i, D.projects.length)}
+                  </div>
+                  ${mediaField("Project Cover Screenshot", `projects.${i}.image`, 1000, false)}
+                  <div class="two">
+                    ${fld("Project Title", `projects.${i}.title`)}
+                    ${fld("Category", `projects.${i}.category`, { list: "projectCategories", placeholder: "Web, Cloud, Python..." })}
+                  </div>
+                  ${fld("Short Description", `projects.${i}.desc`, { t: "area", rows: 3 })}
+                  ${fld("Key Highlights (one bullet per line — shown in Details Modal)", `projects.${i}.highlights`, { t: "lines", rows: 3 })}
+                  ${fld("Tech Stack Tags (comma separated)", `projects.${i}.tags`, { t: "csv", placeholder: "HTML5, CSS3, JavaScript" })}
+                  <div class="two">
+                    ${fld("Live Demo URL", `projects.${i}.live`, { type: "url", placeholder: "https://..." })}
+                    ${fld("GitHub Source URL", `projects.${i}.source`, { type: "url", placeholder: "https://github.com/..." })}
+                  </div>
+                </div>`
+                  )
+                  .join("")
+              : '<div class="panel"><p class="help-text">No projects added yet. Click "+ Add Project" above.</p></div>'
+          }`,
+
+        publish: () => {
+          const checks = [
+            ["GitHub Profile URL", Boolean(D.profile.github?.trim())],
+            ["LinkedIn Profile URL", Boolean(D.profile.linkedin?.trim())],
+            ["Real Institution Name Updated", !D.education.some((e) => /update institution/i.test(e.institution || ""))],
+            ["At least 2 Real Projects with Links", D.projects.filter((p) => p.source || p.live).length >= 2],
+            ["Contact Form Endpoint Configured", Boolean(D.profile.formEndpoint?.trim())],
+          ];
+          return `
+            <div class="adm-page-head">
+              <div><h1>Publish &amp; Backup</h1><p>Export your updated data.js file or manage local drafts and backups.</p></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Pre-Publish Readiness Checklist</h3></div>
+              <div class="checklist">
+                ${checks
+                  .map(
+                    ([label, ok]) => `
+                  <div class="check-item">
+                    <span>${label}</span>
+                    <span class="check-pill ${ok ? "ok" : "todo"}">${ok ? "Ready" : "Pending"}</span>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Save &amp; Publish Changes</h3></div>
+              <ol class="steps-ol">
+                <li>When running locally via <code>node server.js</code>, click <b>Save Permanently</b> (or press <b>Ctrl+S</b>) to update <code>data.js</code> directly on disk.</li>
+                <li>Your changes stay saved permanently on your portfolio until you edit them again.</li>
+                <li>If you host on GitHub Pages / Netlify, click <b>Download data.js</b> (if needed) and push the updated <code>data.js</code> file.</li>
+              </ol>
+              <div class="adm-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-act="save-permanent">Save Permanently</button>
+                <button type="button" class="btn btn-outline btn-sm" data-act="preview">Preview Draft</button>
+                <button type="button" class="btn btn-outline btn-sm" data-act="export">Download data.js</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Import, Backup &amp; Reset</h3></div>
+              <p class="help-text">You can export a JSON backup, import an existing <code>data.js</code> or <code>.json</code> file into this panel, or discard your browser draft to reload the live <code>data.js</code>.</p>
+              <div class="adm-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-act="export-json">Export JSON Backup</button>
+                <label class="file-label">Import data.js / JSON<input type="file" accept=".js,.json" id="importFile"></label>
+                <button type="button" class="tool-btn danger" data-act="reset">Discard Browser Draft</button>
+              </div>
+            </div>`;
+        },
+      };
+
+      function draw() {
+        tabsEl.innerHTML = Object.entries(TAB_META)
+          .map(([k, meta]) => {
+            const cnt = meta.count();
+            return `
+              <button type="button" class="adm-nav-btn ${k === tab ? "on" : ""}" data-tab="${k}">
+                <span class="adm-nav-left"><span>${meta.icon}</span><span>${meta.label}</span></span>
+                ${cnt !== null ? `<span class="adm-count">${cnt}</span>` : ""}
+              </button>`;
+          })
+          .join("");
+        main.innerHTML = VIEWS[tab]();
+      }
+
+      function shrinkImage(file, maxPx, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function buildDataJs() {
+        return "// All website content. Edit via admin.html\nwindow.SITE_DATA = " + JSON.stringify(D, null, 2) + ";\n";
+      }
+
+      async function savePermanently() {
+        clearTimeout(saveTimer);
+        const btn = document.getElementById("savePermBtn");
+        const prevText = btn ? btn.textContent : "Save Permanently";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+        }
+
+        try {
+          if (location.protocol.startsWith("http")) {
+            const res = await fetch("/api/save", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(D),
+            });
+            if (res.ok) {
+              localStorage.removeItem(KEY);
+              window.SITE_DATA = structuredClone(D);
+              updateBadge(false);
+              draftBadge.textContent = "Saved permanently ✓";
+              toast("Changes permanently saved to data.js!");
+              return;
+            }
+          }
+
+          // Fallback for static hosting / file:// mode
+          if (window.showSaveFilePicker) {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: "data.js",
+              types: [{ description: "JavaScript Data File", accept: { "text/javascript": [".js"] } }],
+            });
+            const writable = await handle.createWritable();
+            await writable.write(buildDataJs());
+            await writable.close();
+            localStorage.removeItem(KEY);
+            window.SITE_DATA = structuredClone(D);
+            updateBadge(false);
+            draftBadge.textContent = "Saved permanently ✓";
+            toast("Saved data.js to your folder!");
+            return;
+          }
+
+          downloadFile("data.js", buildDataJs(), "text/javascript");
+          toast("Downloaded data.js — replace old data.js in folder");
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          downloadFile("data.js", buildDataJs(), "text/javascript");
+          toast("Downloaded data.js — replace old data.js in folder");
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = prevText;
+          }
+        }
+      }
+
+      // Live input editing
+      main.addEventListener("input", (e) => {
+        const el = e.target;
+        if (!el.dataset.p) return;
+        let v = el.value;
+        const t = el.dataset.t;
+        if (t === "lines") v = v.split("\n").map((s) => s.trim()).filter(Boolean);
+        else if (t === "csv") v = v.split(",").map((s) => s.trim()).filter(Boolean);
+        else if (t === "num") v = Number(v) || 0;
+
+        set(el.dataset.p, v);
+        if (el.type === "range") {
+          const b = el.closest(".fld")?.querySelector("b");
+          if (b) b.textContent = v + "%";
+        }
+        if (el.dataset.p === "profile.about") {
+          const len = document.getElementById("aboutLen");
+          if (len) len.textContent = `${String(v).length} chars`;
+        }
+        save(false);
+      });
+
+      // Image upload & JSON/data.js import
+      main.addEventListener("change", async (e) => {
+        const el = e.target;
+        if (el.id === "resumeUpload" && el.files[0]) {
+          const file = el.files[0];
+          if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
+            toast("Please select a .pdf file");
+            return;
+          }
+          if (!location.protocol.startsWith("http")) {
+            toast("Run via node server.js or copy PDF as resume.pdf in folder");
+            return;
+          }
+          try {
+            const res = await fetch("/api/upload-resume", {
+              method: "POST",
+              headers: { "Content-Type": "application/pdf" },
+              body: file,
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.error || "Upload failed");
+            D.profile.resume = "resume.pdf";
+            await savePermanently();
+            draw();
+            toast(`Uploaded ${file.name} as resume.pdf!`);
+          } catch (err) {
+            toast(err.message || "Could not upload PDF");
+          }
+          return;
+        }
+        if (el.id === "importFile" && el.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              let text = String(reader.result || "").trim();
+              if (!text.startsWith("{")) {
+                const start = text.indexOf("{");
+                const end = text.lastIndexOf("}");
+                if (start === -1 || end === -1) throw new Error("Invalid file");
+                text = text.slice(start, end + 1);
+              }
+              D = normalizeData(JSON.parse(text));
+              save(true);
+              draw();
+              toast("Imported data successfully!");
+            } catch (err) {
+              toast("Could not parse file — use valid JSON or data.js");
+            }
+          };
+          reader.readAsText(el.files[0]);
+          return;
+        }
+        if (el.type === "file" && el.dataset.img && el.files[0]) {
+          shrinkImage(el.files[0], +el.dataset.max || 800, (dataUrl) => {
+            set(el.dataset.img, dataUrl);
+            save(true);
+            draw();
+          });
+        }
+      });
+
+      // Click handlers
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const d = b.dataset;
+
+        if (d.tab) {
+          tab = d.tab;
+          draw();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        if (d.clearImg) {
+          set(d.clearImg, "");
+          save(true);
+          draw();
+          return;
+        }
+
+        if (d.add) {
+          const defaults = {
+            stats: { value: 1, suffix: "+", label: "New Stat" },
+            skills: { name: "New Skill", category: "Frontend", level: 70 },
+            education: { degree: "Degree Name", institution: "College / University", period: "2024 – 2026", details: "" },
+            certifications: { title: "Certification Title", issuer: "Issuer", year: String(new Date().getFullYear()), link: "" },
+            projects: { title: "New Project", category: "Web", desc: "", highlights: [], image: "", tags: [], live: "", source: "" },
+          };
+          D[d.add].push(defaults[d.add]);
+          save(true);
+          draw();
+          return;
+        }
+
+        if (d.move) {
+          const [key, idxStr, dirStr] = d.move.split(".");
+          const i = +idxStr;
+          const j = i + +dirStr;
+          const arr = D[key];
+          if (arr && j >= 0 && j < arr.length) {
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+            save(true);
+            draw();
+          }
+          return;
+        }
+
+        if (d.del && confirm("Delete this item?")) {
+          const [key, idxStr] = d.del.split(".");
+          D[key].splice(+idxStr, 1);
+          save(true);
+          draw();
+          return;
+        }
+
+        if (d.act === "save-permanent") {
+          savePermanently();
+        } else if (d.act === "export") {
+          downloadFile("data.js", buildDataJs(), "text/javascript");
+          toast("Downloaded data.js");
+        } else if (d.act === "export-json") {
+          downloadFile("portfolio-backup.json", JSON.stringify(D, null, 2), "application/json");
+          toast("Downloaded JSON backup");
+        } else if (d.act === "preview") {
+          try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (err) {}
+          updateBadge(true);
+          window.open("index.html?preview=1", "_blank");
+        } else if (d.act === "reset" && confirm("Discard your browser draft and reload live data.js?")) {
+          localStorage.removeItem(KEY);
+          D = normalizeData(window.SITE_DATA);
+          updateBadge(false);
+          draw();
+          toast("Draft discarded — synced with data.js");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          savePermanently();
+        }
+      });
+
+      draw();
+    })();
+  </script>
 </body>
 </html>

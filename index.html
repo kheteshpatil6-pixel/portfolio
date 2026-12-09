@@ -1,92 +1,262 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio</title>
-  <meta name="description" content="Portfolio of Khetesh Kishor Patil, MCA student and web developer">
+  <title>Khetesh Kishor Patil | Portfolio</title>
+  <meta name="description" content="Portfolio of Khetesh Kishor Patil — MCA Student, Web Developer, and Cloud Computing Learner.">
+  <meta name="author" content="Khetesh Kishor Patil">
+  <meta name="theme-color" content="#090d16">
+  <meta property="og:title" content="Khetesh Kishor Patil | Portfolio">
+  <meta property="og:description" content="MCA Student & Aspiring Software Developer building clean, fast, and responsive web experiences.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/profile.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090d16'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='26' fill='url(%23g)'%3EKP%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="progress" id="progress"></div>
-  <div class="glow" id="glow"></div>
-  <div class="blob b1"></div>
-  <div class="blob b2"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="glow" id="glow" aria-hidden="true"></div>
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
 
   <header class="nav" id="nav">
     <a href="#home" class="logo" id="logo"></a>
-    <nav id="menu">
-      <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+    <nav id="menu" aria-label="Main Navigation">
+      <a href="#home" class="active">Home</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#education">Education</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
     </nav>
     <div class="nav-actions">
-      <button class="icon-btn" id="theme" aria-label="Toggle dark/light mode">🌙</button>
-      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Toggle dark/light mode" title="Toggle theme"></button>
+      <button class="burger" id="burger" type="button" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </header>
 
-  <section id="home" class="hero">
-    <div class="hero-text reveal">
-      <p class="hello">👋 Hello, I'm</p>
-      <h1 id="name"></h1>
-      <h2>I'm a <span id="typed"></span><span class="caret">|</span></h2>
-      <p class="lead" id="lead"></p>
-      <div class="buttons">
-        <a href="#projects" class="btn">View My Work</a>
-        <a id="resume" href="resume.pdf" download class="btn btn-o">Download Resume ⬇</a>
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-text reveal">
+        <div class="status-pill" id="availabilityPill">
+          <span class="pulse-dot"></span>
+          <span id="availabilityText"></span>
+        </div>
+        <p class="hello">Hello, I'm</p>
+        <h1 id="name"></h1>
+        <h2 class="role-line">
+          <span class="mono-prefix">&gt;_</span>
+          <span id="typed"></span><span class="caret" aria-hidden="true">|</span>
+        </h2>
+        <p class="lead" id="lead"></p>
+
+        <div class="buttons">
+          <a href="#projects" class="btn btn-primary">
+            <span>View Projects</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a id="resume" href="resume.pdf" download class="btn btn-outline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Download Resume</span>
+          </a>
+        </div>
+
+        <div class="social" id="heroSocial">
+          <a id="github" href="#" target="_blank" rel="noopener" class="social-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a id="linkedin" href="#" target="_blank" rel="noopener" class="social-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+            <span>LinkedIn</span>
+          </a>
+          <a id="mail" href="#" class="social-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Email</span>
+          </a>
+        </div>
       </div>
-      <div class="social">
-        <a id="github" href="#" target="_blank" rel="noopener">GitHub</a>
-        <a id="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
-        <a id="mail" href="#">Email</a>
+
+      <div class="hero-img reveal" style="--d:.15s">
+        <div class="ring">
+          <img id="photo" alt="Profile Photo">
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-hint" aria-label="Scroll to About section"><span></span></a>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Introduction</span>
+          <h2 class="title">About <span>Me</span></h2>
+        </div>
+        <div class="about-card reveal">
+          <p id="aboutText"></p>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
+
+    <section id="skills" class="section alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Technical Stack</span>
+          <h2 class="title">Skills &amp; <span>Tools</span></h2>
+        </div>
+        <div class="skills-grid" id="skillsList"></div>
+      </div>
+    </section>
+
+    <section id="education" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Background</span>
+          <h2 class="title">Education &amp; <span>Certifications</span></h2>
+        </div>
+        <div class="edu-layout" id="eduLayout">
+          <div class="edu-col">
+            <h3 class="sub-title reveal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              Academic Education
+            </h3>
+            <div class="timeline" id="eduList"></div>
+          </div>
+          <div class="edu-col" id="certCol">
+            <h3 class="sub-title reveal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              Certifications
+            </h3>
+            <div class="cert-list" id="certList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Selected Work</span>
+          <h2 class="title">Featured <span>Projects</span></h2>
+        </div>
+        <div class="filter-bar reveal" id="projectFilters" role="tablist" aria-label="Filter projects by category"></div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Connect</span>
+          <h2 class="title">Get In <span>Touch</span></h2>
+        </div>
+        <div class="contact">
+          <div class="info-card reveal">
+            <h3>Let's work together</h3>
+            <p id="contactText" class="contact-desc"></p>
+
+            <div class="contact-items">
+              <div class="contact-item">
+                <span class="c-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </span>
+                <div class="c-meta">
+                  <small>Email</small>
+                  <div class="c-row">
+                    <a id="emailLink" href="#"></a>
+                    <button type="button" id="copyEmail" class="mini-btn" title="Copy email address">Copy</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <span class="c-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div class="c-meta">
+                  <small>Location</small>
+                  <span id="loc"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="social contact-social" id="contactSocial"></div>
+          </div>
+
+          <form id="form" class="form-card reveal" style="--d:.12s">
+            <div class="form-row">
+              <label>
+                <span>Your Name</span>
+                <input type="text" name="name" placeholder="John Doe" required>
+              </label>
+              <label>
+                <span>Your Email</span>
+                <input type="email" name="email" placeholder="john@example.com" required>
+              </label>
+            </div>
+            <label>
+              <span>Subject</span>
+              <input type="text" name="subject" placeholder="Internship / Project Inquiry" required>
+            </label>
+            <label>
+              <span>Message</span>
+              <textarea name="message" rows="5" placeholder="Tell me about the opportunity or project..." required></textarea>
+            </label>
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary" id="submitBtn">
+                <span>Send Message</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+              <span class="form-hint" id="formHint"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> <span id="fname"></span>. All rights reserved.</p>
+      <p class="footer-sub">Designed &amp; built with HTML, CSS &amp; JavaScript</p>
+    </div>
+  </footer>
+
+  <a href="#home" class="to-top" id="toTop" aria-label="Back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </a>
+
+  <!-- Project Detail Modal -->
+  <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div class="modal-thumb" id="modalThumb"></div>
+      <div class="modal-body">
+        <span class="modal-cat" id="modalCat"></span>
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div id="modalHighlightsWrap" class="modal-highlights">
+          <h4>Key Highlights</h4>
+          <ul id="modalHighlights"></ul>
+        </div>
+        <div class="tags" id="modalTags"></div>
+        <div class="modal-actions" id="modalActions"></div>
       </div>
     </div>
-    <div class="hero-img reveal" style="--d:.2s">
-      <div class="ring"><img id="photo" alt=""></div>
-    </div>
-    <a href="#about" class="scroll-hint" aria-label="Scroll down"><span></span></a>
-  </section>
+  </div>
 
-  <section id="about" class="section">
-    <h2 class="title reveal">About <span>Me</span></h2>
-    <div class="about">
-      <p class="reveal" id="aboutText"></p>
-      <div class="stats" id="stats"></div>
-    </div>
-  </section>
-
-  <section id="skills" class="section alt">
-    <h2 class="title reveal">My <span>Skills</span></h2>
-    <div class="skills" id="skillsList"></div>
-  </section>
-
-  <section id="projects" class="section">
-    <h2 class="title reveal">Featured <span>Projects</span></h2>
-    <div class="cards" id="cards"></div>
-  </section>
-
-  <section id="contact" class="section alt">
-    <h2 class="title reveal">Get In <span>Touch</span></h2>
-    <div class="contact">
-      <div class="info reveal">
-        <h3>Let's work together!</h3>
-        <p id="contactText"></p>
-        <p>📧 <a id="emailLink" href="#"></a></p>
-        <p>📍 <span id="loc"></span></p>
-      </div>
-      <form id="form" class="form reveal" style="--d:.15s">
-        <input type="text" name="name" placeholder="Your Name" required>
-        <input type="email" name="email" placeholder="Your Email" required>
-        <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
-        <button type="submit" class="btn">Send Message ✉</button>
-      </form>
-    </div>
-  </section>
-
-  <footer><p>&copy; <span id="year"></span> <span id="fname"></span>. Built with HTML, CSS &amp; JavaScript.</p></footer>
-  <a href="#home" class="to-top" id="toTop" aria-label="Back to top">↑</a>
+  <div class="site-toast" id="siteToast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
   <script src="render.js"></script>
